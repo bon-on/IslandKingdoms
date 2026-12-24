@@ -14,7 +14,8 @@
     return materials[color];
   }
 
-  global.makeModel = function makeModel(kind) {
+  // level: 1-5. Each level of an upgradable building adds to its silhouette.
+  global.makeModel = function makeModel(kind, level) {
     var group = new THREE.Group();
     var ivory = "#f5dfb4";
     var sandstone = "#d5b58c";
@@ -320,6 +321,94 @@
         beam([-0.03, 0.03, 0.26], [0.07, 0.39, 0.15], 0.017, timber);
         beam([-0.015, 0.38, 0.15], [0.16, 0.39, 0.15], 0.018, "#788d8c");
         break;
+      case "mine":
+        rock(-0.12, -0.1, 0.3, "#8f8a86");
+        rock(0.18, -0.12, 0.2, "#a59c94");
+        // Timbered adit in the hillside with an ore cart on rails.
+        box(-0.06, 0.12, 0.07, 0.26, 0.24, 0.05, "#2b2522");
+        beam([-0.19, 0, 0.1], [-0.19, 0.27, 0.1], 0.022, timber);
+        beam([0.07, 0, 0.1], [0.07, 0.27, 0.1], 0.022, timber);
+        beam([-0.21, 0.27, 0.1], [0.09, 0.27, 0.1], 0.024, timber);
+        box(0.08, 0.012, 0.25, 0.42, 0.012, 0.035, "#6c5a4c");
+        box(0.08, 0.012, 0.33, 0.42, 0.012, 0.035, "#6c5a4c");
+        box(0.18, 0.07, 0.29, 0.15, 0.08, 0.12, "#7a5038");
+        sphere(0.15, 0.13, 0.28, 0.045, "#e07a3c");
+        sphere(0.21, 0.13, 0.3, 0.04, "#b9643b");
+        break;
+      case "foundry":
+        box(0, 0.035, 0, 0.56, 0.06, 0.44, sandstone);
+        box(-0.07, 0.17, -0.04, 0.34, 0.24, 0.26, "#b9a58b");
+        roof(-0.07, 0.29, -0.04, 0.38, 0.3, 0.14, "#8b4a32");
+        cylinder(0.17, 0.3, -0.1, 0.06, 0.075, 0.5, "#8f8172", 8);
+        cylinder(0.17, 0.57, -0.1, 0.075, 0.06, 0.05, "#5f5650", 8);
+        // Glowing crucible and fresh bronze ingots.
+        cylinder(0.15, 0.1, 0.15, 0.08, 0.06, 0.1, "#5a4a40", 8);
+        cylinder(0.15, 0.155, 0.15, 0.06, 0.06, 0.012, "#ffb347", 10);
+        [-0.2, -0.08].forEach(function (x, n) {
+          box(x, 0.085, 0.18 + n * 0.02, 0.1, 0.04, 0.05, "#d0843c");
+        });
+        break;
+      case "bloomery":
+        box(0, 0.035, 0, 0.56, 0.06, 0.44, "#a99d8c");
+        // Squat clay furnace with a fiery mouth, charcoal pile and anvil.
+        cylinder(-0.06, 0.22, -0.05, 0.1, 0.19, 0.34, "#9c6a4b", 10);
+        cylinder(-0.06, 0.4, -0.05, 0.07, 0.1, 0.04, "#6e4b37", 10);
+        box(-0.06, 0.12, 0.12, 0.1, 0.09, 0.04, "#ff7a2e");
+        sphere(0.2, 0.08, -0.12, 0.09, "#3a3533");
+        sphere(0.26, 0.07, -0.02, 0.06, "#2e2a29");
+        box(0.18, 0.09, 0.16, 0.14, 0.05, 0.07, "#5d6870");
+        box(0.18, 0.05, 0.16, 0.06, 0.06, 0.05, "#4a4f55");
+        [-0.25, -0.15].forEach(function (x) {
+          box(x, 0.08, 0.18, 0.08, 0.035, 0.045, "#8fa1ad");
+        });
+        break;
+      case "school":
+        box(0, 0.03, 0, 0.56, 0.05, 0.44, sandstone);
+        box(0, 0.16, -0.05, 0.42, 0.22, 0.26, "#e9dcc0");
+        roof(0, 0.27, -0.05, 0.46, 0.3, 0.13, "#3f6fa8");
+        box(0, 0.42, -0.05, 0.09, 0.1, 0.09, "#e9dcc0");
+        roof(0, 0.47, -0.05, 0.11, 0.11, 0.07, "#3f6fa8");
+        sphere(0, 0.41, -0.005, 0.025, gold);
+        windowAt(-0.12, 0.17, 0.085, 0.04);
+        windowAt(0.12, 0.17, 0.085, 0.04);
+        box(0, 0.1, 0.085, 0.07, 0.12, 0.012, timber);
+        break;
+      case "temple":
+        box(0, 0.03, 0, 0.58, 0.05, 0.46, "#efe5cf");
+        box(0, 0.07, 0, 0.5, 0.04, 0.38, "#f6efdf");
+        [-0.18, -0.06, 0.06, 0.18].forEach(function (x) {
+          cylinder(x, 0.2, 0.13, 0.025, 0.03, 0.22, "#fbf6ea", 8);
+        });
+        box(0, 0.19, -0.06, 0.4, 0.22, 0.22, "#f1e6cf");
+        roof(0, 0.31, 0.02, 0.48, 0.36, 0.1, "#c9a14a");
+        sphere(0, 0.42, 0.02, 0.03, gold);
+        break;
+      case "tower":
+        box(0, 0.03, 0, 0.44, 0.05, 0.44, "#b9b3a6");
+        cylinder(0, 0.3, 0, 0.13, 0.16, 0.5, "#a9a397", 8);
+        cylinder(0, 0.58, 0, 0.17, 0.15, 0.06, "#bdb7aa", 8);
+        for (var m = 0; m < 6; m++) {
+          var a = (m / 6) * Math.PI * 2;
+          box(Math.cos(a) * 0.14, 0.64, Math.sin(a) * 0.14, 0.05, 0.05, 0.05, "#bdb7aa");
+        }
+        flag(0, 0.74, 0, "#b8322c");
+        box(0, 0.12, 0.15, 0.06, 0.12, 0.012, timber);
+        break;
+      case "barracks":
+        box(0, 0.03, 0, 0.6, 0.05, 0.46, "#c9b48c");
+        // Long timber hall, a watchtower and a weapon rack.
+        box(-0.05, 0.15, -0.1, 0.42, 0.2, 0.2, "#a8744c");
+        roof(-0.05, 0.25, -0.1, 0.46, 0.24, 0.13, "#6b3b2c");
+        box(-0.05, 0.11, 0.005, 0.08, 0.12, 0.012, "#4a2c20");
+        box(0.24, 0.24, -0.14, 0.12, 0.42, 0.12, "#8f6a4a");
+        box(0.24, 0.47, -0.14, 0.16, 0.04, 0.16, "#6b3b2c");
+        flag(0.24, 0.62, -0.14, "#b8322c");
+        box(-0.24, 0.1, 0.16, 0.16, 0.012, 0.02, timber);
+        [-0.3, -0.25, -0.2].forEach(function (x) {
+          beam([x, 0.03, 0.16], [x, 0.24, 0.16], 0.006, "#8a6a44");
+          cylinder(x, 0.26, 0.16, 0, 0.012, 0.04, "#cfd6da", 4);
+        });
+        break;
       case "market":
         box(0, 0.035, 0, 0.58, 0.055, 0.43, sandstone);
         [-0.23, 0.23].forEach(function (x) {
@@ -453,6 +542,191 @@
         rock(-0.2, 0.2, 0.105, "#a2b2a5");
         break;
     }
+    // What each upgrade adds, for levels 2, 3, 4 and 5 (they add up).
+    function silo(x, z, height, cap) {
+      cylinder(x, height / 2, z, 0.06, 0.065, height, "#e3d3b0", 8);
+      cylinder(x, height * 0.6, z, 0.066, 0.066, 0.025, "#8d6a4a", 8);
+      cylinder(x, height + 0.045, z, 0.01, 0.075, 0.09, cap, 8);
+    }
+    function chimney(x, z, height, color) {
+      cylinder(x, height / 2, z, 0.045, 0.062, height, color, 8);
+      cylinder(x, height, z, 0.062, 0.05, 0.05, "#5f5650", 8);
+    }
+    function ingots(x, z, color) {
+      box(x - 0.035, 0.08, z, 0.06, 0.04, 0.1, color);
+      box(x + 0.035, 0.08, z, 0.06, 0.04, 0.1, color);
+      box(x, 0.12, z, 0.06, 0.04, 0.1, color);
+    }
+    // A slim tower with a golden roof and flag marks the highest level.
+    function goldTower(x, z, height) {
+      cylinder(x, height / 2, z, 0.065, 0.075, height, ivory, 8);
+      cylinder(x, height * 0.72, z, 0.075, 0.075, 0.04, gold, 8);
+      cylinder(x, height + 0.1, z, 0, 0.1, 0.22, "#ffc52e", 8);
+      flag(x, height + 0.24, z);
+    }
+    function logs(x, z) {
+      for (var n = 0; n < 3; n++) {
+        var trunk = cylinder(x + (n === 2 ? 0 : n * 0.07 - 0.035), n === 2 ? 0.095 : 0.035, z, 0.034, 0.034, 0.2, "#96633f", 8);
+        trunk.rotation.x = Math.PI / 2;
+      }
+    }
+    function wheel(x, y, z, radius, color) {
+      cylinder(x, y, z, radius, radius, 0.018, color, 12).rotation.x = Math.PI / 2;
+      cylinder(x, y, z, 0.02, 0.02, 0.04, gold, 6).rotation.x = Math.PI / 2;
+    }
+    var upgrades = {
+      house: [
+        function () { house(0.21, -0.15, 0.78, "#c98a3f"); },
+        function () { tower(-0.25, -0.2, 0.66, 0.075); },
+        function () { house(-0.25, 0.2, 0.62, slate); },
+        function () { goldTower(0.02, -0.26, 0.9); },
+      ],
+      farm: [
+        function () { house(-0.12, -0.2, 0.7, "#b5483a"); },
+        function () { silo(-0.31, -0.16, 0.5, "#7f98a3"); },
+        function () { silo(-0.2, -0.32, 0.66, "#7f98a3"); logs(0.28, 0.2); },
+        function () { goldTower(0.02, -0.33, 0.86); },
+      ],
+      lumber: [
+        function () { logs(-0.27, 0.2); logs(-0.12, 0.3); },
+        function () {
+          box(0.06, 0.08, 0.29, 0.26, 0.03, 0.1, timber);
+          wheel(0.06, 0.15, 0.29, 0.1, "#c9d3d6");
+        },
+        function () { house(0.24, -0.04, 0.82, "#5f8a4c"); },
+        function () { goldTower(-0.26, 0.0, 0.92); },
+      ],
+      quarry: [
+        function () {
+          box(0.02, 0.055, 0.3, 0.13, 0.11, 0.11, "#e8e2cc");
+          box(0.15, 0.055, 0.3, 0.11, 0.11, 0.11, "#d3d2be");
+          box(0.08, 0.16, 0.3, 0.13, 0.1, 0.1, "#f0ead6");
+        },
+        function () {
+          beam([-0.3, 0, -0.1], [-0.12, 0.8, -0.02], 0.02, timber);
+          beam([0.04, 0, -0.2], [-0.12, 0.8, -0.02], 0.02, timber);
+          beam([-0.12, 0.78, -0.02], [0.24, 0.66, 0.14], 0.018, timber);
+          beam([0.24, 0.66, 0.14], [0.24, 0.42, 0.14], 0.006, "#59606a");
+          box(0.24, 0.38, 0.14, 0.1, 0.08, 0.1, "#f0ead6");
+        },
+        function () { house(-0.27, 0.12, 0.72, slate); },
+        function () { goldTower(0.1, -0.28, 0.9); },
+      ],
+      mine: [
+        function () {
+          box(-0.25, 0.07, 0.29, 0.13, 0.08, 0.11, "#7a5038");
+          sphere(-0.27, 0.13, 0.28, 0.045, "#e07a3c");
+          sphere(-0.22, 0.13, 0.3, 0.04, "#f09a4c");
+        },
+        function () {
+          beam([0.04, 0, -0.02], [0.17, 0.8, -0.1], 0.02, timber);
+          beam([0.31, 0, -0.02], [0.17, 0.8, -0.1], 0.02, timber);
+          beam([0.17, 0, -0.3], [0.17, 0.8, -0.1], 0.02, timber);
+          wheel(0.17, 0.76, -0.06, 0.1, "#59606a");
+        },
+        function () { house(-0.29, -0.02, 0.74, "#8b4a32"); },
+        function () { goldTower(-0.08, -0.28, 0.92); },
+      ],
+      foundry: [
+        function () { chimney(0.05, -0.2, 0.72, "#a08a74"); ingots(-0.02, 0.2, "#e0974a"); },
+        function () { house(-0.26, -0.04, 0.85, "#8b4a32"); },
+        function () {
+          chimney(0.28, 0.02, 0.62, "#8f8172");
+          cylinder(0.27, 0.1, 0.17, 0.07, 0.05, 0.1, "#5a4a40", 8);
+          cylinder(0.27, 0.155, 0.17, 0.055, 0.055, 0.012, "#ffb347", 10);
+        },
+        function () { goldTower(-0.13, -0.24, 0.92); },
+      ],
+      bloomery: [
+        function () { chimney(-0.06, -0.06, 0.66, "#9c6a4b"); ingots(0.02, 0.24, "#a9bac5"); },
+        function () {
+          cylinder(0.2, 0.24, -0.12, 0.09, 0.16, 0.42, "#8a5a40", 10);
+          box(0.2, 0.12, 0.02, 0.09, 0.08, 0.04, "#ff7a2e");
+          chimney(0.2, -0.12, 0.6, "#8a5a40");
+        },
+        function () { house(-0.29, 0.02, 0.76, "#4d5a66"); },
+        function () { goldTower(0.05, -0.29, 0.94); },
+      ],
+      school: [
+        function () { house(0.26, 0.08, 0.72, "#3f6fa8"); },
+        function () { house(-0.26, 0.08, 0.72, "#3f6fa8"); },
+        function () {
+          box(0, 0.42, -0.08, 0.2, 0.4, 0.18, "#e9dcc0");
+          roof(0, 0.62, -0.08, 0.25, 0.23, 0.14, "#3f6fa8");
+          wheel(0, 0.52, 0.015, 0.05, "#fff6dc");
+        },
+        function () { goldTower(0, -0.24, 1.0); },
+      ],
+      temple: [
+        function () {
+          [-0.26, 0.26].forEach(function (x) {
+            cylinder(x, 0.14, 0.2, 0.05, 0.03, 0.2, "#d9c89f", 8);
+            sphere(x, 0.27, 0.2, 0.045, "#ff9a3c");
+          });
+        },
+        function () {
+          box(0, 0.42, -0.02, 0.28, 0.2, 0.2, "#f1e6cf");
+          roof(0, 0.52, -0.02, 0.36, 0.28, 0.12, "#c9a14a");
+        },
+        function () { tower(-0.27, -0.13, 0.62, 0.065); tower(0.27, -0.13, 0.62, 0.065); },
+        function () {
+          cylinder(0, 0.68, -0.02, 0.1, 0.11, 0.14, "#fbf6ea", 10);
+          cylinder(0, 0.82, -0.02, 0.02, 0.13, 0.17, "#ffc52e", 10);
+          flag(0, 0.96, -0.02);
+        },
+      ],
+      tower: [
+        function () {
+          for (var n = 0; n < 6; n++) {
+            var a = ((n + 0.5) / 6) * Math.PI * 2;
+            box(Math.cos(a) * 0.27, 0.08, Math.sin(a) * 0.27, 0.09, 0.14, 0.09, "#c9c3b6");
+          }
+        },
+        function () {
+          cylinder(0, 0.78, 0, 0.11, 0.13, 0.34, "#b5afa2", 8);
+          cylinder(0, 0.97, 0, 0.15, 0.13, 0.06, "#cbc5b8", 8);
+        },
+        function () {
+          [[-0.26, 0.15], [0.26, 0.15], [0, -0.3]].forEach(function (p) {
+            tower(p[0], p[1], 0.46, 0.065);
+          });
+        },
+        function () {
+          cylinder(0, 1.12, 0, 0, 0.18, 0.26, "#ffc52e", 8);
+          flag(0, 1.27, 0);
+        },
+      ],
+      barracks: [
+        // Off to the side: soldiers drill in front (workers.js).
+        function () { house(0.31, 0.09, 0.6, "#6b3b2c"); },
+        function () {
+          box(-0.29, 0.29, -0.14, 0.12, 0.52, 0.12, "#8f6a4a");
+          box(-0.29, 0.57, -0.14, 0.17, 0.05, 0.17, "#6b3b2c");
+          flag(-0.29, 0.72, -0.14, "#b8322c");
+        },
+        function () {
+          box(-0.03, 0.34, -0.2, 0.24, 0.62, 0.18, "#b9b3a6");
+          [-0.12, -0.03, 0.06].forEach(function (x) {
+            box(x, 0.68, -0.12, 0.05, 0.06, 0.04, "#cbc5b8");
+          });
+        },
+        function () { goldTower(-0.03, -0.24, 0.96); },
+      ],
+      market: [
+        // Goods in front first: a house behind the awning would not show.
+        function () {
+          [-0.27, 0, 0.27].forEach(function (x, n) {
+            box(x, 0.07, 0.28, 0.13, 0.12, 0.11, "#b38250");
+            sphere(x, 0.17, 0.28, 0.065, n === 1 ? "#79a55f" : "#ebbd54");
+          });
+        },
+        function () { tower(-0.26, -0.2, 0.62, 0.07); },
+        function () { tower(0.26, -0.2, 0.62, 0.07); },
+        function () { goldTower(0, -0.26, 0.9); },
+      ],
+    };
+    var grade = upgrades[kind] ? Math.max(1, Math.min(5, level || 1)) : 1;
+    for (var step = 2; step <= grade; step++) upgrades[kind][step - 2]();
     // Keep scattered trees and stone facets inside their tile footprint.
     group.updateMatrixWorld(true);
     var radialExtent = 0;

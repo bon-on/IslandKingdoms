@@ -46,8 +46,8 @@ function oval(x, y, w, h, color) {
   ctx.ellipse(x, y, w, h, 0, 0, tau);
   ctx.fill();
 }
-function drawWorld(s, t, choice) {
-  if (diorama) return diorama.draw(s, t, choice);
+function drawWorld(s, t, choice, castleHint) {
+  if (diorama) return diorama.draw(s, t, choice, castleHint);
   const W = innerWidth,
     H = innerHeight;
   const top = document.querySelector("header").offsetHeight;
@@ -55,11 +55,17 @@ function drawWorld(s, t, choice) {
   const compact = W <= 610;
   const centerX = W * 0.5 + panX,
     centerY = (H + top - bottom) / 2 + panY + (compact ? 30 : 8);
+  const reach = Math.max(
+    3,
+    ...s.tiles.map((t) => Math.hypot(t.q + t.r / 2, t.r * 0.87)),
+  );
   unit =
-    Math.min(
+    (Math.min(
       W / (compact ? 7.35 : 8.9),
       (H - top - bottom) / (compact ? 6.2 : 5.4),
-    ) * scale;
+    ) /
+      Math.max(1, (reach + 1) / 4)) *
+    scale;
   mapPoints = s.tiles
     .map((tile, i) => ({
       x: centerX + unit * (tile.q + tile.r / 2),
@@ -102,7 +108,7 @@ function drawWorld(s, t, choice) {
   }
   // A merchant ship patrols the outer channel between voyages.
   const voyageProgress = s.voyage
-    ? 1 - s.voyage.left / Sim.routes[s.voyage.key].time
+    ? 1 - s.voyage.left / (s.voyage.duration || Sim.routes[s.voyage.key].time)
     : 0;
   const travel = s.voyage ? Math.sin(Math.PI * voyageProgress) : 0;
   const shipX = compact
@@ -146,11 +152,15 @@ function drawWorld(s, t, choice) {
         j % 2 ? "#557c383d" : "#fffaa369",
       );
     }
-    const valid = choice && !Sim.reason(s, i, choice);
-    if (valid || i === hover) {
-      ctx.fillStyle = valid ? "#ffe86955" : "#ffffff27";
+    const why = choice ? Sim.reason(s, i, choice) : "x";
+    const valid = !why;
+    // Amber: right spot, but short on resources (matches the 3D diorama).
+    const short = why.startsWith("Need more");
+    const glow = castleHint && !choice && s.tiles[i].building === "hall" && Math.sin(t * 5) > 0;
+    if (valid || short || glow || i === hover) {
+      ctx.fillStyle = valid || glow ? "#ffe86955" : short ? "#f0a24a55" : "#ffffff27";
       ctx.fill(shape);
-      ctx.strokeStyle = valid ? "#fff9ab" : "#fffbe2";
+      ctx.strokeStyle = valid ? "#fff9ab" : short ? "#ffd29a" : "#fffbe2";
       ctx.lineWidth = 2;
       ctx.stroke(hex(x, y, unit * 0.94));
     }
@@ -163,6 +173,16 @@ function drawWorld(s, t, choice) {
       ctx.globalAlpha = 0.7;
       drawArt(ctx, choice, x, y, unit, t);
       ctx.globalAlpha = 1;
+    }
+  }
+  // Drawn last so the row in front cannot cover them.
+  for (const { x, y, tile } of mapPoints) {
+    // One gold dot per upgrade.
+    const upgrades = tile.building ? Sim.levelOf(tile) - 1 : 0;
+    for (let n = 0; n < upgrades; n++) {
+      const dotX = x + (n - (upgrades - 1) / 2) * unit * 0.13;
+      oval(dotX, y + unit * 0.3, unit * 0.055, unit * 0.055, "#6d4030");
+      oval(dotX, y + unit * 0.3, unit * 0.04, unit * 0.04, "#ffc52e");
     }
   }
   const home = mapPoints.find((p) => p.tile.building === "hall");

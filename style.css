@@ -467,8 +467,32 @@ p {
   font: bold 18px Georgia;
   margin-bottom: 3px;
 }
-#speedReset[hidden] {
-  display: none;
+#speeds {
+  display: flex;
+  border-left: 1px solid #ffffff44;
+}
+#clock #speeds button {
+  width: 38px;
+  font-size: 14px;
+  font-weight: bold;
+  color: #fff3d4aa;
+  border-radius: 9px;
+  border: 0;
+  margin: 2px 1px;
+  height: 36px;
+  position: relative;
+}
+#clock #speeds button.active {
+  background: linear-gradient(#ffd977, #e7a43c);
+  color: #3b2410;
+  box-shadow: inset 0 -2px 0 #a8661f;
+}
+#clock #speeds button.locked::after {
+  content: "🔒";
+  position: absolute;
+  right: 1px;
+  top: 0;
+  font-size: 9px;
 }
 @media (max-width: 610px) {
   #clock button,
@@ -504,3 +528,601 @@ p {
     height: 28px;
   }
 }
+
+/* ---- Polish pass: dock prices, hints, feedback, council rows, title ---- */
+#dock button {
+  position: relative;
+}
+#dock .name {
+  line-height: 1.1;
+}
+#dock .price {
+  display: flex;
+  gap: 2px;
+  justify-content: center;
+  font: 700 9px/1 system-ui;
+  margin-top: 2px;
+}
+#dock .price i {
+  font-style: normal;
+  padding: 1px 3px;
+  border-radius: 5px;
+  background: #00000014;
+}
+#dock .price i::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 2px;
+  vertical-align: 0;
+}
+.price .wood::before,
+.dot.wood {
+  background: #a95529;
+}
+.price .stone::before,
+.dot.stone {
+  background: #8fa6b4;
+}
+.price .gold::before,
+.dot.gold {
+  background: #f0a91c;
+}
+.dot.food {
+  background: #ef6344;
+}
+.dot.pop {
+  background: #4ba3b0;
+}
+.dot.unknown {
+  background: #b7a98d;
+}
+#dock .price i.short {
+  color: #c0321f;
+  background: #c0321f1c;
+}
+#dock kbd {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  font: 700 9px system-ui;
+  opacity: 0.45;
+}
+#dock .locked canvas {
+  filter: grayscale(1) opacity(0.45);
+}
+#dock .locked::after {
+  content: "🔒";
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-size: 11px;
+}
+#dock .hint,
+#council.hint {
+  animation: hint 1.4s ease-in-out infinite;
+}
+@keyframes hint {
+  50% {
+    box-shadow:
+      0 0 0 3px #ffd34d,
+      0 0 18px 4px #ffd34dcc;
+    transform: translateY(-3px);
+  }
+}
+#notice.good {
+  border-color: #8fe0a4;
+  background: linear-gradient(#24725a, #124434);
+}
+#notice.error {
+  border-color: #ff9b7d;
+  background: linear-gradient(#8c3b2a, #5a2117);
+}
+#notice.shake {
+  animation: shake 0.35s;
+}
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(calc(-50% - 7px));
+  }
+  40%,
+  80% {
+    transform: translateX(calc(-50% + 7px));
+  }
+}
+.gain {
+  position: fixed;
+  z-index: 5;
+  transform: translateX(-50%);
+  font: 800 15px system-ui;
+  color: #fff6d0;
+  text-shadow:
+    0 1px 0 #0008,
+    0 0 6px #000a;
+  pointer-events: none;
+  animation: rise 1.4s ease-out forwards;
+}
+.gain.food {
+  color: #ffb3a0;
+}
+.gain.gold {
+  color: #ffd75e;
+}
+.gain.wood {
+  color: #ffc48f;
+}
+.gain.stone {
+  color: #d7e7f0;
+}
+@keyframes rise {
+  0% {
+    opacity: 0;
+    margin-top: 12px;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    margin-top: 44px;
+  }
+}
+#resources button.bump b {
+  display: inline-block;
+  animation: bump 0.35s;
+}
+@keyframes bump {
+  40% {
+    transform: scale(1.3);
+    color: #fff;
+  }
+}
+#reward {
+  display: block;
+  margin-top: 6px;
+  font: 700 11px system-ui;
+  color: #8a5a24;
+}
+#quest.flash {
+  animation: flash 1.2s;
+}
+@keyframes flash {
+  20% {
+    box-shadow:
+      0 0 0 4px #ffd34d,
+      0 0 30px 8px #ffd34d;
+    transform: scale(1.04);
+  }
+}
+.herald {
+  background: #fff8e4;
+  border-left: 4px solid #d09b4c;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-style: italic;
+}
+.rows {
+  margin-top: 8px;
+}
+#panel .row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 2px;
+}
+.row b {
+  font-weight: 700;
+}
+.row .grow {
+  flex: 1;
+  min-width: 0;
+}
+.row small {
+  color: #6c5a3e;
+  letter-spacing: 0;
+  font: 600 12px system-ui;
+}
+.row .meter {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: #5a4a32;
+  font-weight: 700;
+  font-size: 12px;
+  text-align: right;
+}
+.row .rate {
+  min-width: 78px;
+  text-align: right;
+  color: #1f7a57;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.row .rate.neg {
+  color: #b5381f;
+}
+.dot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #51351e55;
+}
+.mini {
+  flex: none;
+  min-width: 38px;
+  min-height: 34px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: #246859;
+  color: #fff;
+  font-size: 13px;
+}
+.mini:disabled {
+  background: #a89a80;
+  cursor: default;
+}
+.bar {
+  position: relative;
+  height: 6px;
+  margin-top: 5px;
+  border-radius: 6px;
+  background: #e0c99c;
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #d0743c, #2f9d73);
+}
+.bar em {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #17455d;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin: 12px 0;
+  text-align: center;
+}
+.stats div {
+  background: #fff8e4;
+  border: 1px solid #d6b47c;
+  border-radius: 9px;
+  padding: 8px 2px;
+}
+.stats b {
+  display: block;
+  font: bold 17px Georgia;
+}
+.stats small {
+  color: #8a6a3e;
+  letter-spacing: 0.5px;
+}
+.keys {
+  font-size: 12px;
+  color: #7a6440;
+}
+#title {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 40%, #0e3c5520, #0b2c40c8);
+  transition: opacity 0.5s;
+}
+#title.gone {
+  opacity: 0;
+  pointer-events: none;
+}
+#title .card {
+  width: min(430px, 92vw);
+  text-align: center;
+  padding: 26px 26px 20px;
+  background: linear-gradient(115deg, #fff5da, #f8dfad);
+  border: 2px solid #b57738;
+  border-radius: 18px;
+  box-shadow:
+    inset 0 0 0 3px #ffefc5,
+    0 5px 0 #915726,
+    0 20px 50px #031d2b99;
+  animation: arrive 0.6s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+@keyframes arrive {
+  from {
+    transform: translateY(30px) scale(0.92);
+    opacity: 0;
+  }
+}
+#titleCrest {
+  width: 74px;
+  height: 74px;
+}
+#title h1 {
+  margin: 4px 0 2px;
+  font: bold clamp(30px, 7vw, 40px) Georgia;
+  color: #17455d;
+  letter-spacing: -1px;
+}
+.tagline {
+  margin: 0 0 14px;
+  color: #7a5a30;
+}
+#title ol {
+  text-align: left;
+  margin: 0 0 18px;
+  padding-left: 22px;
+  font-weight: 500;
+}
+#title li {
+  margin: 6px 0;
+}
+#play {
+  width: 100%;
+  padding: 14px;
+  font: bold 22px Georgia;
+  color: #fff;
+  background: linear-gradient(#2f8a6f, #1d5d4b);
+  border: 2px solid #ffd98e;
+  border-radius: 12px;
+  box-shadow: 0 4px 0 #134034;
+  animation: hint 1.6s ease-in-out infinite;
+}
+#saved {
+  margin-top: 10px;
+  color: #8a6a3e;
+  letter-spacing: 0.5px;
+}
+@media (max-width: 850px), (max-height: 600px) {
+  #dock .price {
+    font-size: 8px;
+  }
+  #dock kbd {
+    display: none;
+  }
+  #reward {
+    font-size: 10px;
+  }
+}
+@media (pointer: coarse) {
+  #dock kbd {
+    display: none;
+  }
+}
+@media (max-height: 480px) {
+  #reward {
+    display: none;
+  }
+  #title .card {
+    padding: 14px;
+  }
+  #title ol {
+    display: none;
+  }
+}
+@media (max-width: 610px) {
+  #dock .price {
+    gap: 1px;
+    font-size: 8px;
+  }
+  #dock .price i {
+    padding: 0 1px;
+  }
+  #dock .price i::before {
+    width: 4px;
+    height: 4px;
+    margin-right: 1px;
+  }
+  #notice,
+  #zoom {
+    bottom: 178px;
+  }
+}
+dialog :focus-visible {
+  outline: 3px solid #17455d88;
+}
+#island3d {
+  transition: filter 2s;
+}
+@media (pointer: fine) {
+body[data-weather="storm"] #island3d {
+  filter: saturate(0.7) brightness(0.82) contrast(1.05);
+}
+body[data-weather="drought"] #island3d {
+  filter: sepia(0.28) saturate(1.15) brightness(1.04);
+}
+body[data-weather="famine"] #island3d {
+  filter: saturate(0.6) brightness(0.92);
+}
+}
+@media (max-width: 610px) {
+  #clock #speeds button {
+    width: 30px;
+    min-width: 30px;
+    height: 30px;
+    min-height: 30px;
+    font-size: 12px;
+  }
+}
+/* Window lost focus: the game waits. */
+body.away::after {
+  content: "Ⅱ  Paused — click to continue";
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #0d2a3c66;
+  color: #fff3d4;
+  font: bold 22px Georgia, serif;
+  text-shadow: 0 2px 4px #0008;
+  z-index: 50;
+  pointer-events: none;
+}
+/* CSS text is out of the translator's reach. */
+html[lang="ko"] body.away::after {
+  content: "Ⅱ  일시정지 — 클릭하면 계속";
+}
+/* Korean wraps between words, not inside them. */
+html[lang="ko"] body {
+  word-break: keep-all;
+}
+/* Castle rank panel */
+.ranks {
+  display: flex;
+  gap: 4px;
+  margin: 6px 0 10px;
+}
+.ranks span {
+  flex: 1;
+  text-align: center;
+  padding: 5px 2px;
+  border-radius: 8px;
+  background: #e9d2a3;
+  color: #7a5a36;
+  font: bold 12px Georgia, serif;
+}
+.ranks span.done {
+  background: #27886c;
+  color: #fff;
+}
+.ranks span.next {
+  background: #ffd977;
+  color: #3b2410;
+  box-shadow: inset 0 0 0 2px #c98a2b;
+}
+#panel .row.missing b {
+  color: #b2452f;
+}
+#panel p.unlocks {
+  font-weight: 700;
+  color: #17455d;
+}
+#panel .row small.warn {
+  color: #b2452f;
+}
+#panel .row.earned {
+  background: #f3e2b0;
+}
+#panel .row.earned b::before {
+  content: "🏆 ";
+}
+#panel h3 {
+  margin: 12px 0 4px;
+  font: bold 17px Georgia, serif;
+}
+.perks {
+  font-size: 13px;
+  color: #6b4d2c;
+}
+/* Elements hidden until their era must stay hidden despite display rules. */
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 610px) {
+  /* Eight counters: let the header scroll sideways instead of clipping. */
+  #resources {
+    overflow-x: auto;
+    justify-content: flex-start;
+    scrollbar-width: none;
+    gap: 9px;
+  }
+  #resources::-webkit-scrollbar {
+    display: none;
+  }
+  #resources button {
+    flex: none;
+  }
+  /* Twelve dock buttons: two rows of six. */
+  #dock button,
+  #dock .special {
+    width: 14.6vw;
+  }
+  #dock canvas {
+    height: 30px;
+  }
+}
+@media (pointer: fine) {
+  body[data-weather="raid"] #island3d {
+    filter: sepia(0.35) saturate(1.3) hue-rotate(-18deg) brightness(0.9);
+  }
+}
+/* A raid is coming: the council button pulses red. */
+body[data-weather="raid"] #council {
+  background: linear-gradient(#c8413a, #8a2421);
+  color: #fff3d4;
+  animation: pulse 1s ease-in-out infinite alternate;
+}
+@keyframes pulse {
+  to {
+    transform: scale(1.06);
+  }
+}
+.dot.ore {
+  background: #b9643b;
+}
+.dot.bronze {
+  background: #d0843c;
+}
+.dot.iron {
+  background: #8fa1ad;
+}
+/* Dock categories */
+footer {
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+#dockTabs {
+  display: flex;
+  gap: 4px;
+  pointer-events: auto;
+}
+#dockTabs button {
+  padding: 4px 12px;
+  border-radius: 10px;
+  border: 2px solid #efc178;
+  background: linear-gradient(#26516a, #102d40);
+  color: #fff3d4;
+  font: bold 12px system-ui;
+}
+#dockTabs button[aria-pressed="true"] {
+  background: linear-gradient(#ffd977, #e7a43c);
+  color: #3b2410;
+}
+#dockTabs button.hint {
+  animation: pulse 0.8s ease-in-out infinite alternate;
+}
+/* Dock tabs add a row: lift the notice and zoom controls above it. */
+body.tabbed #notice,
+body.tabbed #zoom {
+  margin-bottom: 32px;
+}
+/* Long choice rows (route goods, kingdoms) wrap on narrow screens. */
+.council-tabs {
+  flex-wrap: wrap;
+}
+
+#custom,.choices button {background:#fff8df;border:1px solid #b8a176;border-radius:10px;color:#284b48;padding:9px;margin:5px 2px;font-weight:bold}
+.choices button[aria-pressed=true]{background:#205d55;color:white}
+#layer{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#layer i,#layer strong{position:absolute;transform:translate(-50%,-50%);color:white;background:#123946df;border-radius:15px;padding:4px 8px;font:700 13px system-ui}
+#layer strong{top:32%;left:50%;z-index:1}
+#battle{display:flex;justify-content:space-between;font-size:34px;overflow:hidden;background:linear-gradient(#ace2df,#1f87ac);border-radius:10px;padding:10px}
+#battle span{animation:advance 1.2s ease-in-out both}
+#battle span:last-child{animation-name:retreat}
+@keyframes advance{to{transform:translateX(130%)}}
+@keyframes retreat{to{transform:translateX(-130%)}}
+#title .card {max-height:96dvh;overflow-y:auto}
+#panel .choices {display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 18px}
+#panel .choices button {margin:0}
+#panel .action {overflow-wrap:anywhere;max-width:100%}
+#council[data-gift="true"]::after {content:" 🎁"}
+@media (prefers-reduced-motion:reduce){#battle span{animation:none}}

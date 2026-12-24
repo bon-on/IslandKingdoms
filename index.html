@@ -13,6 +13,7 @@
   <body>
     <div id="saveError" hidden role="alert">Save unavailable</div>
     <canvas id="sea" aria-label="Island map"></canvas>
+    <div id="layer"></div>
     <header>
       <div id="brand">
         <canvas width="100" height="100" id="crest"></canvas>
@@ -28,15 +29,19 @@
       </button>
     </header>
     <section id="quest">
-      <small>ROYAL DECREE</small><strong id="goal"></strong
-      ><span id="tip"></span>
+      <small id="objective">GOAL · EMPIRE</small><strong id="goal"></strong
+      ><span id="tip"></span><span id="reward"></span>
       <div id="progress"></div>
     </section>
     <button id="council">Council</button>
     <div id="clock">
       <button id="pause" aria-label="Pause">Ⅱ</button
-      ><button id="speed">1×</button
-      ><button hidden id="speedReset" aria-label="Normal speed">1×</button>
+      ><span id="speeds" role="group" aria-label="Game speed"
+        ><button data-speed="1">1×</button
+        ><button data-speed="2">2×</button
+        ><button data-speed="4">4×</button
+        ><button data-speed="8">8×</button></span
+      >
     </div>
     <div id="zoom">
       <button id="turn" aria-label="Rotate view" title="Rotate view">↻</button>
@@ -47,20 +52,37 @@
       ><button id="minus" aria-label="Zoom out">−</button>
     </div>
     <div id="notice" role="status"></div>
-    <footer><div id="dock"></div></footer>
+    <footer><nav id="dockTabs" hidden></nav><div id="dock"></div></footer>
     <dialog id="panel">
       <div id="content"></div>
       <button id="close" aria-label="Close">×</button>
     </dialog>
+    <div id="title">
+      <div class="card">
+        <canvas width="100" height="100" id="titleCrest"></canvas>
+        <h1>Island Kingdoms</h1>
+        <p class="tagline">Grow a village into an empire.</p>
+        <ol>
+          <li>Build farms, woodcutters and quarries.</li>
+          <li>Tap the castle to grow it: each rank opens a new age.</li>
+          <li>Raise your castle to Empire to win.</li>
+        </ol>
+        <button id="play">Play</button><button id="custom">⚙</button>
+        <small id="saved"></small>
+      </div>
+    </div>
+    <script src="i18n.js"></script>
     <script src="sim.js"></script>
+    <script src="audio.js"></script>
     <script src="art.js"></script>
     <script src="realms.js"></script>
     <script src="three.min.js"></script>
     <script src="models.js"></script>
-    <script src="research.js"></script>
     <script src="workers.js"></script>
     <script src="diorama.js"></script>
     <script src="world.js"></script>
+    <script src="campaign.js"></script>
+    <script src="strategy.js"></script>
     <script src="game.js"></script>
   </body>
 </html>
