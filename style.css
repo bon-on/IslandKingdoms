@@ -1,0 +1,506 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #153849;
+  --gold: #ffcf73;
+  --rim: #bf8039;
+  --paper: #fff0cd;
+  --navy: #12364b;
+}
+body {
+  margin: 0;
+  background: #218eae;
+  color: var(--ink);
+  font:
+    600 14px/1.35 system-ui,
+    sans-serif;
+  user-select: none;
+  overflow: hidden;
+}
+#sea {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+button {
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  border: 0;
+  background: none;
+  touch-action: manipulation;
+}
+button:hover {
+  filter: brightness(1.13);
+}
+button:active {
+  transform: translateY(2px);
+}
+button:focus-visible {
+  outline: 3px solid white;
+}
+header,
+footer,
+#clock,
+#zoom,
+#notice,
+#quest {
+  position: fixed;
+  display: flex;
+  align-items: center;
+}
+header {
+  inset: 0 0 auto;
+  height: 72px;
+  padding: 0 2%;
+  justify-content: space-between;
+  color: #fff1cf;
+  background: linear-gradient(#1e4961, #112f42);
+  border-bottom: 3px solid #e2ac59;
+  box-shadow: 0 4px 10px #0b435660;
+}
+#brand {
+  display: flex;
+  align-items: center;
+  font: bold clamp(18px, 2vw, 28px) Georgia;
+  letter-spacing: -0.6px;
+}
+#crest {
+  width: 55px;
+  height: 55px;
+  margin-right: 8px;
+}
+small {
+  display: block;
+  font: 800 10px system-ui;
+  letter-spacing: 1.6px;
+  color: #956339;
+}
+#age {
+  color: var(--gold);
+  margin-top: 4px;
+}
+#resources {
+  display: flex;
+  gap: clamp(6px, 1.5vw, 28px);
+}
+#resources button {
+  display: flex;
+  align-items: center;
+  font-size: 17px;
+  padding: 0;
+  gap: 5px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+#resources canvas {
+  width: 34px;
+  height: 34px;
+}
+#resources small {
+  color: #b1e6ce;
+  letter-spacing: 0.2px;
+  font-size: 11px;
+}
+#menu,
+#clock,
+#zoom,
+#dock,
+#notice {
+  border: 2px solid #efc178;
+  border-radius: 14px;
+  background: linear-gradient(#26516a, #102d40);
+  color: #fff3d4;
+  box-shadow:
+    0 3px 0 #143449,
+    0 6px 12px #12384b42;
+}
+#menu,
+#clock button,
+#zoom button,
+#close {
+  width: 40px;
+  height: 40px;
+  font-size: 20px;
+}
+#quest,
+dialog {
+  background: linear-gradient(115deg, #fff5da, #f8dfad);
+  border: 2px solid #b57738;
+  border-radius: 13px;
+  box-shadow:
+    inset 0 0 0 3px #ffefc5,
+    0 4px 0 #915726,
+    0 7px 16px #06415540;
+}
+#quest {
+  left: 2%;
+  top: 92px;
+  width: 215px;
+  padding: 15px;
+  align-items: start;
+  flex-direction: column;
+  pointer-events: none;
+}
+strong,
+h2 {
+  font: bold 20px Georgia;
+}
+#goal {
+  margin: 5px 0;
+}
+#tip {
+  font-size: 12px;
+  color: #5f5642;
+}
+#progress {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  margin-top: 12px;
+}
+#progress i {
+  flex: 1;
+  height: 5px;
+  background: #d9bd88;
+  border-radius: 8px;
+}
+#progress i.done {
+  background: #27886c;
+}
+#clock,
+#zoom {
+  right: 2%;
+  top: 92px;
+}
+#clock button + button {
+  border-left: 1px solid #ffffff44;
+  font-size: 16px;
+}
+#zoom {
+  top: auto;
+  bottom: 135px;
+  flex-direction: column;
+}
+footer {
+  bottom: 16px;
+  left: 0;
+  right: 0;
+  justify-content: center;
+  pointer-events: none;
+}
+#dock {
+  display: flex;
+  gap: 5px;
+  padding: 7px;
+  pointer-events: auto;
+}
+#dock button {
+  width: clamp(60px, 7.4vw, 96px);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  background: linear-gradient(#fff4d6, #e8c287);
+  color: #233d42;
+  border-radius: 9px;
+  border: 2px solid #bc8847;
+  font-size: 12px;
+  padding: 1px 0 5px;
+}
+#dock canvas {
+  width: 100%;
+  height: 56px;
+}
+#dock .special {
+  background: linear-gradient(#386d83, #22475d);
+  color: #fff1cf;
+  border-color: #548299;
+}
+#dock .selected {
+  background: #fff8ba;
+  border-color: white;
+  box-shadow: 0 0 0 3px #ffb427;
+  transform: translateY(-6px);
+}
+#notice {
+  display: none;
+  bottom: 128px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  padding: 9px 15px;
+  max-width: 90vw;
+  width: max-content;
+  pointer-events: none;
+}
+dialog {
+  color: inherit;
+  width: min(435px, 94vw);
+  max-height: 87dvh;
+  padding: 23px;
+}
+dialog::backdrop {
+  background: #0e304968;
+}
+h2 {
+  margin: 0 28px 12px 0;
+  font-size: 26px;
+}
+p {
+  margin: 8px 0;
+  font-weight: 500;
+}
+#close {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  font-size: 26px;
+}
+.action {
+  background: #246859;
+  color: white;
+  padding: 11px;
+  border-radius: 8px;
+  width: 100%;
+  margin-top: 9px;
+}
+.action:disabled {
+  background: #706553;
+  cursor: default;
+}
+.row {
+  padding: 10px 0;
+  border-top: 1px solid #ab78455c;
+}
+@media (max-width: 850px), (max-height: 600px) {
+  header {
+    height: 54px;
+  }
+  #brand {
+    font-size: 16px;
+  }
+  #crest {
+    width: 34px;
+    height: 34px;
+    margin: 0;
+  }
+  #age {
+    font-size: 8px;
+    letter-spacing: 0.4px;
+  }
+  #resources button {
+    font-size: 13px;
+    gap: 2px;
+  }
+  #resources canvas {
+    width: 23px;
+    height: 23px;
+  }
+  #resources small {
+    font-size: 9px;
+  }
+  #quest,
+  #clock {
+    top: 64px;
+  }
+  #quest {
+    padding: 9px;
+    width: 155px;
+  }
+  #goal {
+    font-size: 15px;
+  }
+  #tip {
+    font-size: 11px;
+  }
+  #progress {
+    margin-top: 5px;
+  }
+  #menu,
+  #clock button,
+  #zoom button {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
+  #dock {
+    gap: 3px;
+    padding: 4px;
+  }
+  #dock button {
+    width: 10vw;
+    font-size: 10px;
+  }
+  #dock canvas {
+    height: 38px;
+  }
+  footer {
+    bottom: 9px;
+  }
+  #notice,
+  #zoom {
+    bottom: 88px;
+  }
+}
+@media (max-width: 610px) {
+  #brand {
+    display: none;
+  }
+  #resources {
+    width: 88%;
+    justify-content: space-around;
+  }
+  #dock {
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 96vw;
+  }
+  #dock button {
+    width: 17.5vw;
+  }
+  #dock .special {
+    width: 20vw;
+  }
+  #dock canvas {
+    height: 37px;
+  }
+  #notice,
+  #zoom {
+    bottom: 155px;
+  }
+  #quest {
+    width: 55vw;
+  }
+  #quest small {
+    display: none;
+  }
+}
+#saveError {
+  position: fixed;
+  top: 60%;
+  right: 6px;
+  z-index: 3;
+  background: #763624;
+  color: white;
+  padding: 5px;
+  pointer-events: none;
+}
+#island3d {
+  width: 100%;
+  height: 100%;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+#council {
+  position: fixed;
+  right: 2%;
+  top: 150px;
+  background: #17455d;
+  color: #ffefc7;
+  border: 2px solid #efc178;
+  box-shadow: 0 3px #143449;
+  border-radius: 12px;
+  padding: 10px;
+}
+#panel h3 {
+  border-top: 1px solid #bd9458;
+  padding-top: 12px;
+  margin: 16px 0 0;
+  font: bold 20px Georgia;
+}
+#panel .action {
+  margin-top: 6px;
+}
+@media (max-width: 850px), (max-height: 600px) {
+  #council {
+    top: 107px;
+    font-size: 12px;
+    padding: 7px;
+  }
+}
+@media (max-height: 480px) {
+  #zoom {
+    flex-direction: row;
+  }
+  #zoom button {
+    width: 28px;
+  }
+}
+.council-tabs {
+  display: flex;
+  gap: 3px;
+  margin-top: 14px;
+}
+.council-tabs button {
+  flex: auto;
+  border-radius: 7px;
+  padding: 9px 3px;
+  background: #ebd5ac;
+  font-size: 12px;
+}
+.council-tabs button[aria-pressed="true"] {
+  background: #17455d;
+  color: #fff;
+}
+.discovery {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 16px 0 8px;
+  font-weight: 500;
+}
+.discovery svg {
+  flex: none;
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(#266181, #12344a);
+  border: 2px solid #cc9349;
+  border-radius: 14px;
+  padding: 2px;
+}
+.discovery strong {
+  display: block;
+  font: bold 18px Georgia;
+  margin-bottom: 3px;
+}
+#speedReset[hidden] {
+  display: none;
+}
+@media (max-width: 610px) {
+  #clock button,
+  #zoom button {
+    min-width: 39px;
+    min-height: 39px;
+  }
+  #council {
+    top: 113px;
+  }
+  #quest {
+    width: 50vw;
+  }
+  dialog {
+    padding: 17px;
+  }
+  .action {
+    min-height: 44px;
+  }
+}
+@media (max-height: 480px) {
+  #quest {
+    width: 145px;
+  }
+  #tip,
+  #progress {
+    display: none;
+  }
+  #zoom {
+    bottom: 82px;
+  }
+  #dock canvas {
+    height: 28px;
+  }
+}
