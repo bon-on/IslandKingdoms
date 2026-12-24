@@ -162,3 +162,7 @@ SDK's `pause`/`resume`/`soundOff`/`soundOn` events and calls
 | `workers.js`  | Instanced villager figures and freight carts              |
 | `world.js`    | 2D canvas fallback renderer for devices without WebGL     |
 | `art.js`      | 2D illustrations used by the dock and fallback renderer   |
+
+## License
+
+MIT, see `LICENSE`. three.js is MIT too, see `THREE-LICENSE.txt`.
