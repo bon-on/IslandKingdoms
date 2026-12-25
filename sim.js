@@ -90,6 +90,14 @@ const Sim = (() => {
       desc: "Guides your ships home after three voyages. A Capital needs one.",
     },
   };
+  // Seconds of building work per building, and per castle rank (Town first).
+  const buildTime = {
+    farm: 15, lumber: 12, quarry: 15, house: 20, mine: 30, foundry: 40, market: 35, school: 45,
+    port: 60, temple: 60, barracks: 45, tower: 45, bloomery: 60, lighthouse: 120,
+  };
+  const rankTime = [0, 45, 75, 120, 180, 240];
+  // Everything but food is gathered at this share of its base rate.
+  const pace = 0.7;
   // Ages and their gifts. A castle rank grants them (rank), except the
   // beacon plans, which three voyages bring home. Older saves may hold one
   // earlier than its rank: it stays theirs.
@@ -176,6 +184,10 @@ const Sim = (() => {
   }
   function has(s, kind) {
     return s.tiles.some((tile) => tile.building === kind);
+  }
+  // Standing or still being built.
+  function planned(s, kind) {
+    return s.tiles.some((tile) => tile.building === kind || tile.work?.kind === kind);
   }
   function affordability(s, cost) {
     for (const resource of resources) {
@@ -417,9 +429,50 @@ const Sim = (() => {
     if (fresh.length) s.feats = [...earned(s), ...fresh.map((f) => f.id)];
     return fresh;
   }
+  const busy = "Builders are still at work here.";
+  const castleOf = (s) => s.tiles.find((tile) => tile.building === "hall");
+  // Work under way on a tile: { kind, left, total } in seconds. A new building
+  // has no `building` until it is finished, so it does nothing yet; an upgraded
+  // one keeps working at its old level.
+  function workTime(s, index, kind) {
+    const tile = s.tiles[index];
+    if (tile?.building === "hall") return rankTime[rankOf(s)] || 0;
+    const factor = tile?.building ? [1.5, 2, 3, 4][levelOf(tile) - 1] || 4 : 1;
+    return Math.round(buildTime[tile?.building || kind] * factor);
+  }
+  function begin(s, index, kind) {
+    const total = workTime(s, index, kind);
+    s.tiles[index].work = { kind, left: total, total };
+  }
+  // Called by Realms outside economy(), which hides workplaces while it runs.
+  function construct(s, seconds) {
+    for (const tile of [...s.tiles]) {
+      if (!tile.work) continue;
+      tile.work.left -= seconds;
+      if (tile.work.left > 1e-8) continue;
+      const kind = tile.work.kind;
+      delete tile.work;
+      if (kind === "hall") raiseRank(s);
+      else if (tile.building) tile.level = levelOf(tile) + 1;
+      else {
+        tile.building = kind;
+        if (kind === "lighthouse") s.won = true;
+      }
+    }
+  }
+  function validWork(s, tile) {
+    const work = tile.work;
+    if (work === undefined) return true;
+    if (!work || typeof work !== "object" || !Number.isFinite(work.total) || work.total > 3600) return false;
+    if (!Number.isFinite(work.left) || work.left <= 0 || work.left > work.total) return false;
+    if (tile.building === "hall") return work.kind === "hall" && rankOf(s) < ranks.length;
+    if (tile.building) return work.kind === tile.building && upgradable.includes(work.kind) && levelOf(tile) < maxLevel;
+    return Object.hasOwn(buildings, work.kind) && terrainFor(work.kind) === tile.terrain;
+  }
   function rankReason(s) {
     const next = ranks[rankOf(s)];
     if (!next) return "Your castle already rules an empire.";
+    if (castleOf(s)?.work) return busy;
     if (next.lighthouse && !has(s, "lighthouse")) return "Light the lighthouse first.";
     if (s.pop < next.pop) return "Need " + next.pop + " villagers.";
     return affordability(s, rankCost(s, rankOf(s) + 1));
@@ -427,12 +480,15 @@ const Sim = (() => {
   function promote(s) {
     const error = rankReason(s);
     if (error) return error;
+    pay(s, rankCost(s, rankOf(s) + 1));
+    begin(s, s.tiles.indexOf(castleOf(s)), "hall");
+    return "";
+  }
+  function raiseRank(s) {
     const rank = rankOf(s) + 1;
-    pay(s, rankCost(s, rank));
     s.tiles.push(...ringFor(s.seed, rank, s.tiles));
     s.rank = rank;
     grantAges(s);
-    return "";
   }
   function levelOf(tile) {
     return Number.isSafeInteger(tile.level) && tile.level > 1
@@ -476,6 +532,7 @@ const Sim = (() => {
     if (!tile || !upgradable.includes(tile.building))
       return "This building cannot be upgraded.";
     if (s.won) return "Your kingdom is complete.";
+    if (tile.work) return busy;
     const level = levelOf(tile);
     if (level >= maxLevel) return "Already at the highest level.";
     if (level >= levelCap(s))
@@ -486,7 +543,7 @@ const Sim = (() => {
     const error = upgradeReason(s, index);
     if (error) return error;
     pay(s, upgradeCost(s, index));
-    s.tiles[index].level = levelOf(s.tiles[index]) + 1;
+    begin(s, index, s.tiles[index].building);
     return "";
   }
   // What one building adds per second (negative values are inputs it burns).
@@ -518,6 +575,7 @@ const Sim = (() => {
       out.ore = -2 * out.iron;
       out.wood = -2 * out.iron;
     }
+    for (const key in out) if (key !== "food") out[key] *= pace;
     // Placement and trait bonuses (campaign.js) scale what a building makes.
     if (s.campaign) {
       const factor = Campaign.factor(s, tile);
@@ -529,10 +587,10 @@ const Sim = (() => {
   // resources; Realms.economy runs workplaces (and converters) itself.
   function rates(s) {
     const result = {
-      wood: 0.14,
-      stone: 0.09,
+      wood: 0.14 * pace,
+      stone: 0.09 * pace,
       food: 0.08 - s.pop * 0.025,
-      gold: 0.045 + s.pop * 0.02,
+      gold: (0.045 + s.pop * 0.02) * pace,
       ore: 0,
       bronze: 0,
       iron: 0,
@@ -556,22 +614,22 @@ const Sim = (() => {
     if (!definition) return "Choose a building.";
     if (!tile) return "Choose a land tile.";
     if (s.won) return "Your kingdom is complete.";
-    if (tile.building) return "This tile is occupied.";
+    if (tile.building || tile.work) return "This tile is occupied.";
     const terrain = terrainFor(kind);
     if (tile.terrain !== terrain) return "Requires " + terrain + ".";
     const age = locked(s, unlockOf[kind]);
     if (age) return age;
-    if (kind === "lighthouse" && has(s, "lighthouse"))
-      return "The beacon is already lit.";
+    if (kind === "lighthouse" && planned(s, "lighthouse"))
+      return has(s, "lighthouse") ? "The beacon is already lit." : busy;
     if (kind === "lighthouse" && !s.tech.beacon)
       return "Complete three trading voyages first.";
     if ((kind === "port" || kind === "lighthouse") && !coastal(s, tile))
       return "Requires a coastal meadow.";
-    if (kind === "port" && has(s, "port"))
-      return "Your island already has a harbor.";
+    if (kind === "port" && planned(s, "port"))
+      return has(s, "port") ? "Your island already has a harbor." : busy;
     if (kind === "lighthouse" && s.trades < 3)
       return "Complete three trading voyages first.";
-    if (!neighbors(s, tile).some((other) => other.building))
+    if (!neighbors(s, tile).some((other) => other.building || other.work))
       return "Build beside an existing building.";
     return affordability(s, definition.cost);
   }
@@ -579,22 +637,23 @@ const Sim = (() => {
     const error = reason(s, index, kind);
     if (error) return error;
     pay(s, buildings[kind].cost);
-    s.tiles[index].building = kind;
-    if (kind === "lighthouse") s.won = true;
+    begin(s, index, kind);
     return "";
   }
   function remove(s, index) {
     const tile = s.tiles[index];
-    if (!tile || !tile.building) return "Choose a building to remove.";
+    const kind = tile?.building || tile?.work?.kind;
+    if (!kind) return "Choose a building to remove.";
     if (tile.building === "hall") return "The castle cannot be removed.";
     if (s.won) return "Your kingdom is complete.";
     if (tile.building === "port" && s.voyage)
       return "Wait for the voyage to return.";
-    const cost = buildings[tile.building].cost;
+    const cost = buildings[kind].cost;
     for (const resource of Object.keys(cost))
       s[resource] += cost[resource] * 0.5;
     tile.building = null;
     delete tile.level;
+    delete tile.work;
     return "";
   }
   function trade(s, key) {
@@ -728,6 +787,7 @@ const Sim = (() => {
           tile.terrain !== base.terrain
         )
           return false;
+        if (!validWork(s, tile)) return false;
         if (base.building === "hall")
           return tile.building === "hall" && tile.level === undefined;
         if (
@@ -746,14 +806,19 @@ const Sim = (() => {
       })
     );
   }
-  const speedPrices = Object.freeze({ 4: 30, 8: 75 });
+  // Game speeds open with castle ranks; the two fastest also cost gold.
+  const speedPrices = Object.freeze({ 4: 150, 8: 400 });
+  const speedRanks = Object.freeze({ 2: 2, 4: 3, 8: 4 });
+  // A speed bought under earlier, easier rules stays unlocked.
   function speedLimit(s) {
-    return [4, 8].includes(s.speedLimit) ? s.speedLimit : 2;
+    if ([4, 8].includes(s.speedLimit)) return s.speedLimit;
+    return rankOf(s) >= speedRanks[2] ? 2 : 1;
   }
   function unlockSpeed(s, target) {
     if (
       target !== speedLimit(s) * 2 ||
       !Object.hasOwn(speedPrices, target) ||
+      rankOf(s) < speedRanks[target] ||
       !(s.gold >= speedPrices[target])
     )
       return false;
@@ -776,6 +841,11 @@ const Sim = (() => {
     upgradeReason,
     upgrade,
     speedPrices,
+    speedRanks,
+    pace,
+    planned,
+    workTime,
+    construct,
     speedLimit,
     unlockSpeed,
     validSave,

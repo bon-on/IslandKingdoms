@@ -28,10 +28,14 @@ const Realms = (() => {
   const upkeep = { food: 0.015, gold: 0.006 }; // per soldier per second
   // What each kingdom pays per second once conquered.
   const tributes = {
-    rose: { food: 0.12, gold: 0.04 },
-    iron: { iron: 0.03, ore: 0.05 },
-    sun: { gold: 0.15 },
+    rose: { food: 0.12, gold: 0.04 * Sim.pace },
+    iron: { iron: 0.03 * Sim.pace, ore: 0.05 * Sim.pace },
+    sun: { gold: 0.15 * Sim.pace },
   };
+  // Passive income follows the island's own pace. Definitions keep their base
+  // yields because saves are checked against them.
+  const pactGold = 0.2 * Sim.pace; // per second and trade pact
+  const islandYield = (island) => island.yield * (island.resource === "food" ? 1 : Sim.pace);
   const raidGap = 300;
   // Trade. Gold buys and sells goods at each kingdom's own, moving prices.
   const goods = ["wood", "stone", "food", "ore", "bronze", "iron"];
@@ -612,10 +616,10 @@ const Realms = (() => {
     }
     for (const island of s.realm.islands)
       if (island.colonized && count(s, "port"))
-        result[island.resource] += island.yield;
+        result[island.resource] += islandYield(island);
     if (count(s, "port"))
       result.gold +=
-        s.realm.kingdoms.filter((kingdom) => kingdom.agreement).length * 0.2;
+        s.realm.kingdoms.filter((kingdom) => kingdom.agreement).length * pactGold;
     if (s.realm.event?.type === "famine" && !s.realm.event.protected)
       result.food -= s.pop * 0.035;
     for (const kingdom of s.realm.kingdoms)
@@ -690,11 +694,11 @@ const Realms = (() => {
       realm.pending = {};
       for (const island of realm.islands) {
         if (island.colonized && count(s, "port"))
-          launch(s, island.resource, island.yield * 8, { q: 99, r: 0 }); // off-map: sea freight
+          launch(s, island.resource, islandYield(island) * 8, { q: 99, r: 0 }); // off-map: sea freight
       }
       for (const kingdom of realm.kingdoms) {
         if (kingdom.agreement && count(s, "port"))
-          launch(s, "gold", 1.6, { q: -99, r: 0 }); // off-map: sea freight
+          launch(s, "gold", pactGold * 8, { q: -99, r: 0 }); // off-map: sea freight
         if (kingdom.conquered && count(s, "port"))
           for (const [key, value] of Object.entries(tributes[kingdom.id]))
             launch(s, key, value * 8, { q: 0, r: -99 }); // tribute caravans
@@ -708,6 +712,7 @@ const Realms = (() => {
     // Saves may hold a disaster from before it was sheltered at its start.
     if (s.campaign?.difficulty === "peace" && realm.event) realm.event.protected = true;
     economy(s, dt);
+    Sim.construct(s, dt);
     const shortage = s.food < 1;
     realm.hunger = shortage ? realm.hunger + dt : 0;
     let target = 70 + Math.min(12, (Sim.capacity(s) - s.pop) * 2);
@@ -822,6 +827,7 @@ const Realms = (() => {
       step(s, 1);
       s.realm.clock -= 1;
     }
+    if (s.won) init(s); // a lighthouse finished during this tick
   }
   // Outer islands, pacts and conquest belong to a Kingdom.
   const kingdomOnly = () => "Upgrade your castle to Kingdom first.";
@@ -1218,6 +1224,7 @@ const Realms = (() => {
   }
   return {
     init,
+    islandYield,
     tick,
     action,
     sections,

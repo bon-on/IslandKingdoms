@@ -491,8 +491,8 @@ const I18n = (() => {
     // Speed
     "Speed {n}×": "속도 {n}×",
     "Unlock {n}× speed": "{n}× 속도 해금",
-    "Pay once to keep this speed for the rest of this kingdom. 1× and 2× are always free.":
-      "한 번만 내면 이 왕국에서 계속 이 속도를 쓸 수 있습니다. 1×와 2×는 항상 무료입니다.",
+    "Faster speeds open as your castle grows: 2× at Town, 4× at City, 8× at Capital. 4× and 8× also cost gold, once per kingdom.":
+      "성이 커지면 배속이 열립니다: 읍 2×, 도시 4×, 수도 8×. 4×와 8×는 왕국마다 한 번 금을 내야 합니다.",
     "Unlock {n}× first.": "먼저 {n}×를 해금하세요.",
     Treasury: "금고",
     "Collect {n} more gold to unlock.": "해금하려면 금이 {n} 더 필요합니다.",
@@ -605,7 +605,12 @@ const I18n = (() => {
     "Choose a kingdom trait": "왕국 특성 고르기",
     "Kingdom trait": "왕국 특성",
     "Lighthouse lit (3 voyages, then build it on the coast)": "등대 점화(항해 3회 뒤 해안에 건설)",
-    "The quarry is now a mine.": "채석장이 광산이 되었습니다.",
+    // Construction
+    "Under construction": "건설 중",
+    "Upgrading to Lv {n}": "Lv {n} 업그레이드 중",
+    "{building} is ready.": "{building} 완공.",
+    "Builders are still at work here.": "아직 공사 중입니다.",
+    "Cancel · recover 50%": "공사 취소 · 자재 50% 회수",
     "Replace with a mine": "광산으로 바꾸기",
     "The lighthouse is lit! Your castle can now become a Capital.": "등대가 밝혀졌습니다! 이제 성을 수도로 승급할 수 있습니다.",
     "Make room": "살 곳을 마련하라",
@@ -707,7 +712,7 @@ const I18n = (() => {
   };
 
   // Emoji and markers around a phrase stay where they are.
-  const marks = "\\s·⚔📜👑⛵★✓✗⚠🏰⏩❗▲▼🗼🌐🏆⛏○\\uFE0F";
+  const marks = "\\s·⚔📜👑⛵★✓✗⚠🏰⏩❗▲▼🗼🌐🏆⛏🔨○\\uFE0F";
   const edges = new RegExp("^([" + marks + "]*)([\\s\\S]*?)([" + marks + "]*)$", "u");
   const latin = /[A-Za-z]/;
   // Latin that may remain in Korean text.

@@ -137,6 +137,9 @@ const costText = (cost) =>
     .map(([k, v]) => v + " " + k)
     .join(" · ");
 const has = (kind) => state.tiles.some((t) => t.building === kind);
+// Work under way on the castle or on a new building of this kind.
+const workOn = (kind) => state.tiles.find((t) => t.work?.kind === kind && (kind === "hall" || !t.building))?.work;
+const seconds = (n) => Math.ceil(n) + "s";
 const labels = {
   wood: "Timber",
   stone: "Stone",
@@ -314,12 +317,13 @@ function lockText(lock) {
     ? "Complete three trading voyages first (" + state.trades + "/3)."
     : Sim.locked(state, lock);
 }
+const freeRock = () => state.tiles.some((t) => t.terrain === "rock" && !t.building && !t.work);
 // A reason that holds no matter which tile is tapped (won, harbor exists...).
 function blocker(kind) {
-  if (kind === "port" && has("port")) return "Your island already has a harbor.";
+  if (kind === "port" && Sim.planned(state, "port")) return has("port") ? "Your island already has a harbor." : "Builders are still at work here.";
   // Some islands start with a single rock tile: point at the quarry to swap.
   const terrain = Sim.terrainFor(kind);
-  if (terrain === "rock" && !state.tiles.some((t) => t.terrain === "rock" && !t.building))
+  if (terrain === "rock" && !freeRock())
     return "Every rocky ridge is in use. Tap a quarry and demolish it to make room.";
   for (let i = 0; i < state.tiles.length; i++) {
     const r = Sim.reason(state, i, kind);
@@ -422,7 +426,7 @@ function choose(kind) {
         ? blocker(kind) ||
           "No free spot: it needs " + where + " next to your buildings. Build outward that way first."
         : "Tap a glowing tile (" + where + " next to your buildings).";
-  notice(d.name + " · " + costText(d.cost) + " — " + help, 8);
+  notice(d.name + " · " + costText(d.cost) + " · " + seconds(Sim.workTime(state, -1, kind)) + " — " + help, 8);
 }
 function show(title, html) {
   $("content").innerHTML = "<h2>" + title + "</h2>" + html;
@@ -809,7 +813,7 @@ function council(tab = 0, result = "") {
           (island.discovered ? island.name : "Uncharted island") +
           "</b><small>" +
           (island.colonized
-            ? "Colony · +" + (island.yield * 60).toFixed(1) + " " + yields[island.resource] + "/min"
+            ? "Colony · +" + (Realms.islandYield(island) * 60).toFixed(1) + " " + yields[island.resource] + "/min"
             : island.discovered
               ? "Unclaimed · rich in " + yields[island.resource]
               : "Beyond the fog") +
@@ -1083,7 +1087,6 @@ function newGame(options = {}) {
   state = Campaign.start(Date.now());
   state.campaign = { difficulty: options.difficulty };
   studyUntil = 0;
-  upgraded.clear();
   prepareKingdom();
   diorama?.reset();
   scale = 1;
@@ -1192,39 +1195,77 @@ function castle() {
       $("content").append(p);
     }
     const error = Sim.rankReason(state);
-    action(
-      "Upgrade to " + next.name + (error ? "" : " · " + costText(price)),
+    const hall = state.tiles.findIndex((t) => t.building === "hall");
+    const work = state.tiles[hall].work;
+    if (work) paragraph("🔨 Under construction · " + seconds(work.left) + " left");
+    else action(
+      "Upgrade to " + next.name + (error ? "" : " · " + costText(price) + " · " + seconds(Sim.workTime(state, hall))),
       () => {
-        const before = state.tiles.length;
         const problem = Sim.promote(state);
         panel.close();
         if (problem) {
           fail(problem);
           return;
         }
-        chime("victory");
-        notice(
-          "🏰 Your castle is now a " + next.name + "! " + (rankUnlocks[rank + 1] ? "New: " + rankUnlocks[rank + 1] : "New land rises from the sea."),
-          8,
-          "good",
-        );
-        const hall = state.tiles.findIndex((t) => t.building === "hall");
-        diorama?.celebrate(hall);
-        for (let n = before; n < state.tiles.length; n++) diorama?.raise?.(n);
-        save();
-        refresh();
+        underway("Castle", hall);
       },
       !!error,
     );
   } else paragraph("👑 Your castle rules an empire. Long may it reign.");
   action("Royal treasury", economy);
 }
-// Buildings upgraded while the window covered the map: they pop once it closes.
-const upgraded = new Set();
-panel.addEventListener("close", () => {
-  for (const i of upgraded) diorama?.celebrate(i);
-  upgraded.clear();
-});
+function underway(name, i) {
+  chime();
+  notice("🔨 " + name + " · " + seconds(state.tiles[i].work.left), 3);
+  save();
+  refresh();
+}
+// The builders finished tile i. fresh: a new building rather than an upgrade;
+// land: how many tiles there were before.
+function finished(i, fresh, land) {
+  const tile = state.tiles[i];
+  diorama?.celebrate(i);
+  if (tile.building === "hall") {
+    const rank = Sim.rankOf(state);
+    for (let n = land; n < state.tiles.length; n++) diorama?.raise?.(n);
+    chime("victory");
+    notice(
+      "🏰 Your castle is now a " + Sim.ranks[rank - 1].name + "! " + (rankUnlocks[rank] ? "New: " + rankUnlocks[rank] : "New land rises from the sea."),
+      8,
+      "good",
+    );
+  } else if (tile.building === "lighthouse") {
+    chime("victory");
+    notice("🗼 The lighthouse is lit! Your castle can now become a Capital.", 6, "good");
+  } else {
+    const name = Sim.buildings[tile.building].name;
+    chime(fresh ? "build" : "upgrade");
+    // Routine news must not hide a message still being read.
+    if (performance.now() >= noticeUntil)
+      notice(fresh ? "✓ " + name + " is ready." : "★ " + name + " upgraded to level " + Sim.levelOf(tile), 3, "good");
+  }
+}
+// A tile whose new building is still going up.
+function site(i) {
+  const { kind, left } = state.tiles[i].work;
+  show(Sim.buildings[kind].name, "<p>" + Sim.buildings[kind].desc + "</p>");
+  paragraph("🔨 Under construction · " + seconds(left) + " left");
+  demolish(i, "Cancel · recover 50%");
+}
+function demolish(i, label) {
+  action(label, () => {
+    const error = Sim.remove(state, i);
+    panel.close();
+    if (error) {
+      fail(error);
+      return;
+    }
+    chime("demolish");
+    notice("Materials recovered");
+    save();
+    refresh();
+  });
+}
 function describe(i) {
   const tile = state.tiles[i];
   const d = Sim.buildings[tile.building];
@@ -1285,7 +1326,9 @@ function describe(i) {
     );
   if (tile.building === "barracks")
     paragraph("Houses " + (6 + 3 * (level - 1)) + " soldiers. Recruit in Council → Army.");
-  if (Sim.upgradeCost(state, i)) {
+  if (tile.work)
+    paragraph("🔨 Upgrading to Lv " + (level + 1) + " · " + seconds(tile.work.left) + " left");
+  else if (Sim.upgradeCost(state, i)) {
     const error = Sim.upgradeReason(state, i);
     const maxed = level >= Sim.maxLevel;
     action(
@@ -1296,21 +1339,15 @@ function describe(i) {
             " · " +
             (error && !error.startsWith("Need")
               ? error
-              : costText(Sim.upgradeCost(state, i))),
+              : costText(Sim.upgradeCost(state, i)) + " · " + seconds(Sim.workTime(state, i))),
       () => {
         const problem = Sim.upgrade(state, i);
+        panel.close(); // time stands still while a window is open
         if (problem) {
-          panel.close();
           fail(problem);
           return;
         }
-        chime("upgrade");
-        upgraded.add(i);
-        drawWorld(state, time, selected, castleHint); // show the new look behind the window
-        notice("★ " + d.name + " upgraded to level " + (level + 1), 3, "good");
-        save();
-        refresh();
-        describe(i);
+        underway(d.name, i);
       },
       maxed || (!!error && !error.startsWith("Need")),
     );
@@ -1318,7 +1355,7 @@ function describe(i) {
   if (tile.building === "port")
     action("Trade overseas", () => market(0));
   // Rock is scarce: once every ridge is taken, a quarry can make way for a mine.
-  if (tile.building === "quarry" && state.tech.tools && !state.tiles.some((t) => t.terrain === "rock" && !t.building))
+  if (tile.building === "quarry" && !tile.work && state.tech.tools && !freeRock())
     action(
       "Replace with a mine · " + costText(Sim.buildings.mine.cost),
       () => {
@@ -1336,27 +1373,12 @@ function describe(i) {
         }
         Sim.remove(state, i);
         Sim.build(state, i, "mine");
-        chime();
-        notice("⛏ The quarry is now a mine.", 3, "good");
-        save();
-        refresh();
+        underway(Sim.buildings.mine.name, i);
       },
       !canAfford("mine"),
     );
   if (tile.building === "lighthouse") stats();
-  if (tile.building !== "lighthouse")
-    action("Demolish · recover 50%", () => {
-      const error = Sim.remove(state, i);
-      panel.close();
-      if (error) {
-        fail(error);
-        return;
-      }
-      chime("demolish");
-      notice("Materials recovered");
-      save();
-      refresh();
-    });
+  if (tile.building !== "lighthouse") demolish(i, "Demolish · recover 50%");
 }
 function interact(i) {
   if (i <= -2) {
@@ -1375,18 +1397,9 @@ function interact(i) {
       fail(error);
       return;
     }
-    const firstLight = state.won && !state.beaconLit;
-    if (state.won) {
-      state.beaconLit = true;
-      state.won = false;
-    }
-    diorama?.celebrate(i);
     // Shift keeps the tool for repeated placement while it stays affordable.
     if (!shiftHeld || kind === "lighthouse" || !canAfford(kind)) choose(null);
-    chime();
-    save();
-    refresh();
-    if (firstLight) notice("🗼 The lighthouse is lit! Your castle can now become a Capital.", 6, "good");
+    underway(Sim.buildings[kind].name, i);
     return;
   }
   if (tile.building === "hall") {
@@ -1395,6 +1408,10 @@ function interact(i) {
   }
   if (tile.building) {
     describe(i);
+    return;
+  }
+  if (tile.work) {
+    site(i);
     return;
   }
   show(
@@ -1407,8 +1424,9 @@ function interact(i) {
     )
       continue;
     const error = Sim.reason(state, i, k);
+    const gain = error ? "" : preview(i, k);
     action(
-      d.name + " · " + (error || costText(d.cost) + " " + preview(i, k)),
+      d.name + " · " + (error || costText(d.cost) + " · " + seconds(Sim.workTime(state, i, k)) + (gain ? " · " + gain : "")),
       () => {
         panel.close();
         choose(k);
@@ -1423,13 +1441,13 @@ function canAfford(kind) {
   return Object.keys(cost).every((k) => state[k] + 1e-8 >= cost[k]);
 }
 function decreeReward(i) {
-  return { wood: 15 + 6 * i, stone: 10 + 5 * i, food: 10 + 3 * i, gold: 10 + 5 * i };
+  return { wood: 12 + 4 * i, stone: 8 + 3 * i, food: 8 + 2 * i, gold: 8 + 3 * i };
 }
 // Royal decrees walk the player up the castle ladder, one age at a time.
 // Each pays a reward once done, in any order; the quest box shows the first
 // unfinished one. [done, title, tip, dock button, "castle" or "council"]
 function decrees() {
-  const rock = state.tiles.some((t) => t.terrain === "rock" && !t.building);
+  const rock = freeRock();
   return [
     // Village · Stone Age
     [has("farm"), "Feed the village", "Build a farm on grass beside the castle.", "farm"],
@@ -1523,7 +1541,7 @@ function decrees() {
   ];
 }
 function rankDecree(rank, title) {
-  const reason = Sim.rankOf(state) === rank - 1 ? Sim.rankReason(state) : "";
+  const reason = Sim.rankOf(state) === rank - 1 && !workOn("hall") ? Sim.rankReason(state) : "";
   return [
     Sim.rankOf(state) >= rank,
     title,
@@ -1620,10 +1638,12 @@ function refresh() {
   const rank = Sim.rankOf(state);
   $("objective").textContent = "GOAL · EMPIRE " + rank + "/" + Sim.ranks.length;
   $("goal").textContent = current ? current[1] : "👑 Empire";
-  $("tip").textContent = current ? current[2] : "Your empire is complete. Keep ruling as long as you like.";
+  // Already being built: nothing to do but wait.
+  const pending = current && workOn(current[3] === "castle" && current[1] !== "Choose a specialty" ? "hall" : current[3]);
+  $("tip").textContent = pending ? "Under construction · " + seconds(pending.left) + " left" : current ? current[2] : "Your empire is complete. Keep ruling as long as you like.";
   $("reward").textContent = current ? "Reward: " + costText(decreeReward(index)) : "";
   $("progress").innerHTML = Sim.ranks.map((r, n) => '<i class="' + (n < rank ? "done" : "") + '"></i>').join("");
-  refreshDock(current ? current[3] : null);
+  refreshDock(current && !pending ? current[3] : null);
   // The Empire's victory screen, once per kingdom.
   if (started && rank === Sim.ranks.length && !state.crowned && !panel.open) {
     state.crowned = true;
@@ -1656,10 +1676,15 @@ function setSpeed(target) {
   const needed = Sim.speedLimit(state) * 2;
   show(
     "Unlock " + target + "× speed",
-    "<p>Pay once to keep this speed for the rest of this kingdom. 1× and 2× are always free.</p>",
+    "<p>Faster speeds open as your castle grows: 2× at Town, 4× at City, 8× at Capital. 4× and 8× also cost gold, once per kingdom.</p>",
   );
   if (target !== needed) {
     paragraph("Unlock " + needed + "× first.");
+    action("Close", () => panel.close());
+    return;
+  }
+  if (Sim.rankOf(state) < Sim.speedRanks[target]) {
+    paragraph("Upgrade your castle to " + Sim.ranks[Sim.speedRanks[target] - 1].name + " first.");
     action("Close", () => panel.close());
     return;
   }
@@ -1812,9 +1837,12 @@ function frame(now) {
 
     const event = state.realm.event;
     const raid = state.realm.raid;
-    const seconds = dt * speed;
+    const elapsed = dt * speed;
     const cargo = new Set(state.realm.deliveries);
-    Realms.tick(state, seconds);
+    const land = state.tiles.length;
+    const works = [];
+    state.tiles.forEach((t, i) => t.work && works.push([i, !t.building]));
+    Realms.tick(state, elapsed);
     const arrived = {};
     for (const item of cargo)
       if (!state.realm.deliveries.includes(item))
@@ -1834,6 +1862,12 @@ function frame(now) {
       chime(state.realm.lastRaid?.calledOff ? "decree" : state.realm.lastRaid?.won ? "victory" : "error");
     if (previous !== state.realm.message && state.realm.message)
       notice(state.realm.message, 6);
+    const ready = works.filter(([i]) => !state.tiles[i].work);
+    for (const [i, fresh] of ready) finished(i, fresh, land);
+    if (ready.length) {
+      save();
+      refresh();
+    }
     time += dt * speed;
     motionTime += dt * Math.min(2, speed);
     if (state.trades > trades) {

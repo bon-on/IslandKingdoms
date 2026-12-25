@@ -26,7 +26,15 @@ age. Raising an **Empire** wins the game; you can keep ruling afterwards.
 
 Royal decrees in the top-left box walk through these steps one at a time and
 pay a reward for each. A bot that plays sensibly (`test/progress.cjs`) reaches
-Town in about 6 minutes, City 14, Capital 24, Kingdom 35 and Empire 46 at 1×.
+Town in about 11 minutes, City 26, Capital 40, Kingdom 58 and Empire 74 at 1×.
+
+- **Building work** takes time: 12 seconds for a woodcutter up to two minutes
+  for the lighthouse, longer for each upgrade level, and 45 seconds to four
+  minutes for a castle rank. A new building does nothing until it is finished
+  and can be cancelled for half its materials; an upgraded one keeps working at
+  its old level.
+- **Game speed**: 2× opens at Town, 4× at City (150 gold), 8× at Capital
+  (400 gold). Speeds bought in older saves stay unlocked.
 
 - **Kingdom trait** (chosen once as a Town, from the castle panel): farms +35%,
   industry +30%, voyages 30% faster, army power +25%, or costs −15%.
@@ -109,7 +117,7 @@ python3 -m http.server 8000
 | Council             | Council button (shows alerts)   | `C`       |
 | Pan / zoom          | Drag / pinch or wheel, `+` `−`  | `+` / `-` |
 | Pause, cancel       | Ⅱ button                        | `Space`, `Esc` |
-| Game speed          | 1× 2× 4× 8× buttons (4×, 8× bought with gold) |  |
+| Game speed          | 1× 2× 4× 8× buttons (opened by castle ranks) |  |
 
 The game pauses on its own while the window is in the background.
 
@@ -126,6 +134,7 @@ so saves and game logic never depend on the language.
 node test/sim-test.cjs
 node test/realms.cjs
 node test/campaign.cjs
+node test/construction.cjs  # building work takes time
 node test/startup.cjs    # save backup and keyboard shortcuts
 node test/strollers.cjs  # idle villagers keep to the lanes
 node test/models.cjs     # every upgrade level looks different

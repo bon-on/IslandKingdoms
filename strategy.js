@@ -138,7 +138,7 @@ function preview(i, kind) {
       .map(([k, v]) => [k, 60 * (v - (before[k] || 0))])
       .filter(([, v]) => Math.abs(v) > 0.001)
       .map(([k, v]) => (v > 0 ? "+" : "") + v.toFixed(1) + " " + labels[k] + "/min")
-      .join(" ");
+      .join(" · ");
   } finally {
     tile.building = prior;
   }
@@ -149,7 +149,22 @@ function overlay(now) {
   if (now < overlayAt) return;
   overlayAt = now + 80;
   const root = $("layer");
-  root.replaceChildren();
+  // A pill with the seconds left on every building site.
+  const works = state.tiles.map((t, i) => [t.work, i]).filter(([work]) => work);
+  const pills = [...root.querySelectorAll("i")];
+  while (pills.length > works.length) pills.pop().remove();
+  works.forEach(([work, i], n) => {
+    const pill = pills[n] || root.appendChild(document.createElement("i"));
+    const at = tilePoint(i);
+    pill.hidden = !at;
+    if (!at) return;
+    pill.style.left = at.x + "px";
+    pill.style.top = at.y + unit * 0.38 + "px";
+    pill.style.setProperty("--done", Math.round(100 * (1 - work.left / work.total)) + "%");
+    const text = Math.ceil(work.left) + "s";
+    if (pill.dataset.text !== text) pill.textContent = pill.dataset.text = text;
+  });
+  root.querySelector("strong")?.remove();
   if (selected && hover >= 0 && !Sim.reason(state, hover, selected)) {
     const b = document.createElement("strong");
     b.textContent = preview(hover, selected);

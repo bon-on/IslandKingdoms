@@ -18,7 +18,7 @@ const Campaign = (() => {
     return Sim.create(1);
   }
   // Merchants help a new village along: a gift at 2, 4 and 6 minutes, then no
-  // more. By then it is about to become a Town.
+  // more. They bridge the wait before the first Town.
   const visitGap = 120,
     maxVisits = 3;
   // Rebuilds s.campaign from whatever was saved, dropping retired fields

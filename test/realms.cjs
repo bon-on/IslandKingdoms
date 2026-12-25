@@ -26,7 +26,9 @@ function wealthyRealm() {
   const coast = s.tiles.findIndex((tile) => tile.q === -1 && tile.r === -1);
   const road = s.tiles.findIndex((tile) => tile.q === -1 && tile.r === 0);
   assert.equal(Sim.build(s, road, "house"), "");
+  Sim.construct(s, Infinity);
   assert.equal(Sim.build(s, coast, "port"), "");
+  Sim.construct(s, Infinity);
   return s;
 }
 const s = newRealm();
@@ -34,12 +36,13 @@ assert.equal(Realms.level(s), 0);
 assert.equal(Realms.happiness(s), 75);
 const forest = s.tiles.findIndex((tile) => tile.q === 1 && tile.r === 0);
 assert.equal(Sim.build(s, forest, "lumber"), "");
+Sim.construct(s, Infinity);
 Realms.init(s);
 assert.equal(s.realm.jobs.lumber, 1);
 const startingWood = s.wood;
 Realms.tick(s, 1);
 assert.ok(
-  Math.abs(s.wood - startingWood - 0.14) < 1e-8,
+  Math.abs(s.wood - startingWood - 0.14 * Sim.pace) < 1e-8,
   "Workshop output must remain in freight before delivery.",
 );
 assert.ok(s.realm.pending[forest + ":wood"] > 0);
@@ -47,12 +50,12 @@ Realms.tick(s, 7);
 assert.ok(s.realm.deliveries.some((cargo) => cargo.resource === "wood"));
 Realms.tick(s, 3);
 assert.ok(
-  Math.abs(s.wood - startingWood - 11 * 0.14) < 1e-8,
+  Math.abs(s.wood - startingWood - 11 * 0.14 * Sim.pace) < 1e-8,
   "Cargo is still in transit at second eleven.",
 );
 Realms.tick(s, 1);
 assert.ok(
-  s.wood > startingWood + 12 * 0.14,
+  s.wood > startingWood + 12 * 0.14 * Sim.pace,
   "Cargo credits resources on arrival.",
 );
 const staffed = Realms.rates(s).wood;
@@ -189,6 +192,7 @@ vm.runInContext(
 );
 const stormRun = newRealm();
 Sim.build(stormRun, forest, "lumber");
+Sim.construct(stormRun, Infinity);
 Realms.init(stormRun);
 stormRun.realm.event = { type: "storm", protected: false, left: 30 };
 Realms.tick(stormRun, 8);
@@ -217,15 +221,18 @@ const woodlands = crew.tiles
   .map((tile, i) => i)
   .filter((i) => crew.tiles[i].terrain === "forest" && !Sim.reason(crew, i, "lumber"));
 assert.equal(Sim.build(crew, woodlands[0], "lumber"), "");
+Sim.construct(crew, Infinity);
 const second = crew.tiles.findIndex(
   (tile, i) => i > woodlands[0] && !Sim.reason(crew, i, "lumber"),
 );
 assert.ok(second > woodlands[0]);
 assert.equal(Sim.build(crew, second, "lumber"), "");
+Sim.construct(crew, Infinity);
 Realms.init(crew);
 assert.equal(crew.realm.jobs.lumber, 1);
 const oneCrew = Realms.rates(crew).wood;
 assert.equal(Sim.upgrade(crew, second), "");
+Sim.construct(crew, Infinity);
 assert.ok(Realms.rates(crew).wood > oneCrew + 1e-6);
 console.log("Staffing order checks passed.");
 
@@ -236,8 +243,10 @@ const rockIndex = smith.tiles.findIndex((t) => t.q === 0 && t.r === 1); // rock 
 assert.equal(Sim.build(smith, rockIndex, "mine"), "Upgrade your castle to Town first.");
 smith.tech.tools = true;
 assert.equal(Sim.build(smith, rockIndex, "mine"), "");
+Sim.construct(smith, Infinity);
 const spot = smith.tiles.findIndex((t, i) => !t.building && t.terrain === "grass" && Sim.reason(smith, i, "foundry") === "");
 assert.equal(Sim.build(smith, spot, "foundry"), "");
+Sim.construct(smith, Infinity);
 Realms.init(smith);
 smith.realm.jobs.mine = 1;
 smith.realm.jobs.foundry = 1;
@@ -280,6 +289,7 @@ Realms.init(war);
 assert.equal(Realms.action(war, "recruit:spear"), "Build barracks first.");
 const yard2 = war.tiles.findIndex((t, i) => Sim.reason(war, i, "barracks") === "");
 assert.equal(Sim.build(war, yard2, "barracks"), "");
+Sim.construct(war, Infinity);
 assert.equal(Realms.action(war, "recruit:sword"), "Upgrade your castle to Capital first.");
 for (let i = 0; i < 6; i++) assert.equal(Realms.action(war, "recruit:spear"), "");
 assert.equal(war.pop, 14, "soldiers come from the villagers");
@@ -348,6 +358,7 @@ assert.equal(Realms.action(war, "attack:rose"), "Your army needs a harbor to sai
 war.tech.sailing = true;
 const dock = war.tiles.findIndex((t, i) => Sim.reason(war, i, "port") === "");
 assert.equal(Sim.build(war, dock, "port"), "");
+Sim.construct(war, Infinity);
 war.realm.army = { spear: 0, sword: 0 };
 assert.equal(Realms.action(war, "attack:rose"), "Recruit soldiers first.");
 war.realm.army = { spear: 40, sword: 0 };
@@ -549,20 +560,24 @@ const grassAt = () => late.tiles.findIndex((t, i) => !t.building && t.terrain ==
 // Schools discount castle costs, capped at 40%.
 const fullCity = Sim.rankCost(late, 3).gold;
 assert.equal(Sim.build(late, grassAt(), "school"), "");
+Sim.construct(late, Infinity);
 assert.equal(Sim.discount(late), 0.08);
 assert.equal(Sim.rankCost(late, 3).gold, Math.ceil(fullCity * 0.92));
 // Temples raise the happiness target.
 assert.equal(Sim.faith(late), 0);
 assert.equal(Sim.build(late, grassAt(), "temple"), "");
+Sim.construct(late, Infinity);
 assert.equal(Sim.faith(late), 5);
 // Watchtowers add defence, but never more than the army's own power.
 const baseDefence = Realms.defense(late);
 const towerAt = grassAt();
 assert.equal(Sim.build(late, towerAt, "tower"), "");
+Sim.construct(late, Infinity);
 assert.equal(Sim.fortification(late), 3);
 assert.equal(Realms.defense(late), baseDefence, "a tower without soldiers adds nothing");
 const camp = grassAt();
 assert.equal(Sim.build(late, camp, "barracks"), "");
+Sim.construct(late, Infinity);
 assert.equal(Realms.action(late, "recruit:sword"), "");
 assert.equal(Realms.armyPower(late), 2.5);
 assert.equal(Realms.defense(late), 2.5 + 3 * Sim.rankOf(late) + 2.5, "towers back a garrison up to its power");
@@ -576,15 +591,21 @@ const spotFor = () => campus.tiles.findIndex((t, i) => Sim.reason(campus, i, "sc
 const fullRank = Sim.rankCost(campus, 2).wood;
 const s1 = spotFor();
 assert.equal(Sim.build(campus, s1, "school"), "");
+Sim.construct(campus, Infinity);
 assert.equal(Sim.build(campus, spotFor(), "school"), "");
+Sim.construct(campus, Infinity);
 assert.equal(Sim.discount(campus), 0.08, "a second Lv1 school adds nothing");
 campus.rank = 4; // allow Lv5 (land is not validated in this check)
-for (let i = 0; i < 4; i++) assert.equal(Sim.upgrade(campus, s1), "");
+for (let i = 0; i < 4; i++) {
+  assert.equal(Sim.upgrade(campus, s1), "");
+  Sim.construct(campus, Infinity);
+}
 assert.equal(Sim.levelOf(campus.tiles[s1]), 5);
 assert.equal(Sim.discount(campus), 0.4);
 assert.equal(Sim.rankCost(campus, 2).wood, Math.ceil(fullRank * 0.6));
 const farmAt = campus.tiles.findIndex((t, i) => Sim.reason(campus, i, "farm") === "");
 assert.equal(Sim.build(campus, farmAt, "farm"), "");
+Sim.construct(campus, Infinity);
 assert.equal(Sim.upgradeCost(campus, farmAt).wood, Math.ceil(30 * 0.6));
 // Temples cannot comfort the starving.
 campus.tiles[spotFor()].building = "temple";
@@ -642,6 +663,7 @@ console.log("Civic checks passed.");
     s.tiles.findIndex((t, n) => t.terrain === terrain && !t.building && Sim.reason(s, n, kind) === "");
   const foundry = spot("grass", "foundry");
   assert.equal(Sim.build(s, foundry, "foundry"), "");
+  Sim.construct(s, Infinity);
   Realms.tick(s, 1);
   assert.equal(s.realm.jobs.foundry, 1);
   assert.deepEqual([...Realms.supply(s)[foundry].short], ["ore"]);
@@ -657,8 +679,10 @@ console.log("Civic checks passed.");
   const spot = (kind) => s.tiles.findIndex((t, n) => Sim.reason(s, n, kind) === "");
   const foundry = spot("foundry");
   assert.equal(Sim.build(s, foundry, "foundry"), "");
+  Sim.construct(s, Infinity);
   const bloom = spot("bloomery");
   assert.equal(Sim.build(s, bloom, "bloomery"), "");
+  Sim.construct(s, Infinity);
   Realms.tick(s, 1);
   s.ore = 0;
   const flows = Realms.supply(s);

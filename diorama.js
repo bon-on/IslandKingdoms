@@ -200,7 +200,8 @@ function createDiorama(canvas) {
   const plinths = [0xaebac0, 0xfff6e0, 0xf0a53a, 0xffd21f];
   const lampGeometry = new T.SphereGeometry(0.11, 12, 8);
   const beams = [],
-    gems = [];
+    gems = [],
+    sites = [];
   let reach = 3;
   function buildIsland(s, level) {
     reach = Math.max(
@@ -218,6 +219,7 @@ function createDiorama(canvas) {
     mills.length = 0;
     beams.length = 0;
     gems.length = 0;
+    sites.length = 0;
     s.tiles.forEach((tile, i) => {
       const g = new T.Group();
       const height =
@@ -240,12 +242,12 @@ function createDiorama(canvas) {
       prism(g, 0.572, 0.596, 0.15 + height, 0xb47c4b, -0.122 - height / 2);
       const top = prism(g, 0.564, 0.578, 0.086, color, -0.043);
       const kind =
-        tile.building || (tile.terrain === "grass" ? null : tile.terrain);
+        tile.building || tile.work?.kind || (tile.terrain === "grass" ? null : tile.terrain);
       let asset = null;
       if (kind) {
         const grade = tile.building ? Sim.levelOf(tile) : 1;
         asset = model(kind, grade);
-        asset.rotation.y = tile.building ? 0 : i * 2;
+        asset.rotation.y = tile.building || tile.work ? 0 : i * 2;
         g.add(asset);
         if (tile.building && (level > 0 || grade > 1)) {
           const foundation = prism(
@@ -284,6 +286,10 @@ function createDiorama(canvas) {
             }
           }
         }
+      }
+      if (tile.work) {
+        scaffold(g, tile.building === "hall" ? 0.9 : 0.55);
+        if (!tile.building) sites.push({ i, asset, step: -1 });
       }
       if (tile.building === "lighthouse") {
         const beam = new T.Group();
@@ -342,6 +348,17 @@ function createDiorama(canvas) {
       g.add(asset);
       g.userData.island = i;
     }
+  }
+  // Poles and planks around a building the builders are working on.
+  function scaffold(g, height) {
+    const r = 0.36;
+    for (const [x, z] of [[-r, -r], [r, -r], [-r, r], [r, r]]) {
+      const pole = prism(g, 0.014, 0.018, height, 0x9a6a3c, height / 2, 5);
+      pole.position.set(x, height / 2, z);
+    }
+    for (const y of [height * 0.5, height * 0.95])
+      for (const [x, z, w, d] of [[0, -r, 2 * r, 0.05], [0, r, 2 * r, 0.05], [-r, 0, 0.05, 2 * r], [r, 0, 0.05, 2 * r]])
+        mesh(g, standardBox, 0xd9a55f, x, y, z).scale.set(w, 0.022, d);
   }
   // Castle rank decorations: walls (Town), keep banners (City), golden crown (Capital).
   function castleRank(g, rank) {
@@ -449,7 +466,7 @@ function createDiorama(canvas) {
       level,
       Sim.rankOf(s),
       s.tiles.length,
-      ...s.tiles.map((v) => v.building + (v.level || "")),
+      ...s.tiles.map((v) => v.building + (v.level || "") + (v.work ? "+" + v.work.kind : "")),
       ...s.realm.islands.map((v) => (v.colonized ? 2 : v.discovered ? 1 : 0)),
     ].join("|");
     if (stamp !== key) {
@@ -578,6 +595,18 @@ function createDiorama(canvas) {
       asset.scale
         .set(Math.max(0.01, e), Math.max(0.01, e * (0.6 + 0.4 * k)), Math.max(0.01, e))
         .multiply(asset.userData.size);
+      animating = true;
+    }
+    // New buildings grow inside their scaffold, in steps so that shadows are
+    // not redrawn every frame.
+    for (const site of sites) {
+      const work = s.tiles[site.i].work;
+      if (!work) continue;
+      const step = Math.floor(20 * (1 - work.left / work.total));
+      if (step === site.step) continue;
+      site.step = step;
+      site.asset.scale.copy(site.asset.userData.size);
+      site.asset.scale.y *= 0.12 + 0.88 * (step / 20);
       animating = true;
     }
     for (const [index, start] of rises) {

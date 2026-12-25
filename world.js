@@ -168,7 +168,13 @@ function drawWorld(s, t, choice, castleHint) {
   for (const { x, y, i, tile } of mapPoints) {
     const kind =
       tile.building || (tile.terrain === "grass" ? null : tile.terrain);
-    if (kind) drawArt(ctx, kind, x, y, unit, t);
+    if (kind && !tile.work) drawArt(ctx, kind, x, y, unit, t);
+    else if (tile.work) {
+      // Building sites are drawn faint until finished.
+      if (!tile.building) ctx.globalAlpha = 0.45;
+      drawArt(ctx, tile.building || tile.work.kind, x, y, unit, t);
+      ctx.globalAlpha = 1;
+    }
     if (choice && i === hover && !Sim.reason(s, i, choice)) {
       ctx.globalAlpha = 0.7;
       drawArt(ctx, choice, x, y, unit, t);
@@ -203,6 +209,10 @@ function drawWorld(s, t, choice, castleHint) {
     oval(x, y - r * 1.6, r, r, "#ffdc9d");
     oval(x, y - r * 2, r * 1.1, r * 0.55, "#553922");
   }
+}
+// Where tile i is on screen.
+function tilePoint(i) {
+  return diorama ? diorama.point(i) : mapPoints.find((p) => p.i === i);
 }
 function pick(x, y) {
   if (diorama) return diorama.hit(x, y);
